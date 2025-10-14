@@ -271,6 +271,7 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   node/interface_ui.cpp
   node/interfaces.cpp
   node/kernel_notifications.cpp
+  node/settings_manager.cpp
   node/mempool_args.cpp
   node/mempool_persist.cpp
   node/mempool_persist_args.cpp
@@ -291,6 +292,7 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   policy/packages.cpp
   policy/rbf.cpp
   policy/settings.cpp
+  policy/settings_globals.cpp
   policy/truc_policy.cpp
   rest.cpp
   rpc/blockchain.cpp

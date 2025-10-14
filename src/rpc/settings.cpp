@@ -9,6 +9,7 @@
 #include <common/args.h>
 #include <common/settings.h>
 #include <common/settings_json.h>
+#include <common/settings_metadata.h>
 #include <crypto/sha256.h>
 #include <hash.h>
 #include <interfaces/settings_notifications.h>
@@ -16,6 +17,7 @@
 #include <net.h>
 #include <net_processing.h>
 #include <node/context.h>
+#include <node/settings_manager.h>
 #include <policy/policy.h>
 #include <node/interface_ui.h>
 #include <rpc/server.h>
