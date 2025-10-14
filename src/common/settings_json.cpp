@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <common/settings_json.h>
+#include <common/settings_metadata.h>
 #include <common/args.h>
 #include <consensus/amount.h>
 #include <tinyformat.h>
@@ -59,28 +60,28 @@ static SettingCategory MapOptionsCategory(OptionsCategory opt_cat) {
 UniValue GetSettingMetadata(const std::string& setting_name)
 {
     UniValue metadata(UniValue::VOBJ);
-    
-    std::string arg_with_dash = "-" + setting_name;
-    auto help_text = gArgs.GetArgHelpText(arg_with_dash);
-    auto category = gArgs.GetArgCategory(arg_with_dash);
-    auto flags = gArgs.GetArgFlags(arg_with_dash);
-    
-    if (!help_text || !category) {
+
+    // Use the new metadata system
+    auto setting_meta = ::common::GetSettingMetadataStruct(setting_name);
+
+    if (setting_meta.description.empty()) {
         metadata.pushKV("error", "Unknown setting");
         return metadata;
     }
-    
-    metadata.pushKV("description", *help_text);
-    
-    SettingCategory setting_cat = MapOptionsCategory(*category);
-    metadata.pushKV("category", static_cast<int>(setting_cat));
-    
-    SettingTypeInfo::Type detected_type = DetectSettingType(setting_name);
-    metadata.pushKV("type", static_cast<int>(detected_type));
-    
-    bool restart_required = flags && (*flags & ArgsManager::NETWORK_ONLY);
-    metadata.pushKV("restart_required", restart_required);
-    
+
+    metadata.pushKV("description", setting_meta.description);
+    metadata.pushKV("category", setting_meta.category);
+    metadata.pushKV("type", setting_meta.type);
+    metadata.pushKV("restart_required", setting_meta.restart_required);
+    metadata.pushKV("default_value", setting_meta.default_value);
+
+    if (!setting_meta.constraints.isNull()) {
+        metadata.pushKV("constraints", setting_meta.constraints);
+    }
+
+    metadata.pushKV("is_sensitive", setting_meta.is_sensitive);
+    metadata.pushKV("requires_elevated_permission", setting_meta.requires_elevated_permission);
+
     return metadata;
 }
 

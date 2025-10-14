@@ -150,6 +150,8 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   common/pcp.cpp
   common/run_command.cpp
   common/settings.cpp
+  common/settings_json.cpp
+  common/settings_metadata.cpp
   common/signmessage.cpp
   common/system.cpp
   common/url.cpp
@@ -302,6 +304,8 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   rpc/rawtransaction.cpp
   rpc/server.cpp
   rpc/server_util.cpp
+  rpc/settings.cpp
+  rpc/settings_schema.cpp
   rpc/signmessage.cpp
   rpc/txoutproof.cpp
   script/sigcache.cpp
