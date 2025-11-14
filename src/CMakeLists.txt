@@ -150,6 +150,8 @@ add_library(bitcoin_common STATIC EXCLUDE_FROM_ALL
   common/pcp.cpp
   common/run_command.cpp
   common/settings.cpp
+  common/settings_json.cpp
+  common/settings_metadata.cpp
   common/signmessage.cpp
   common/system.cpp
   common/url.cpp
@@ -269,6 +271,7 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   node/interface_ui.cpp
   node/interfaces.cpp
   node/kernel_notifications.cpp
+  node/settings_manager.cpp
   node/mempool_args.cpp
   node/mempool_persist.cpp
   node/mempool_persist_args.cpp
@@ -289,6 +292,7 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   policy/packages.cpp
   policy/rbf.cpp
   policy/settings.cpp
+  policy/settings_globals.cpp
   policy/truc_policy.cpp
   rest.cpp
   rpc/blockchain.cpp
@@ -302,6 +306,8 @@ add_library(bitcoin_node STATIC EXCLUDE_FROM_ALL
   rpc/rawtransaction.cpp
   rpc/server.cpp
   rpc/server_util.cpp
+  rpc/settings.cpp
+  rpc/settings_schema.cpp
   rpc/signmessage.cpp
   rpc/txoutproof.cpp
   script/sigcache.cpp
