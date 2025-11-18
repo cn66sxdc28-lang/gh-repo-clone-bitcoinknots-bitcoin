@@ -213,10 +213,30 @@ CONFIGFLAGS="$CONFIGFLAGS -DCMAKE_SKIP_BUILD_RPATH=TRUE"  # check-symbols is fus
 # CFLAGS
 HOST_CFLAGS="-O2 -g"
 HOST_CFLAGS+=$(find /gnu/store -maxdepth 1 -mindepth 1 -type d -exec echo -n " -ffile-prefix-map={}=/usr" \;)
-case "$HOST" in
-    *mingw*)  HOST_CFLAGS+=" -fno-ident" ;;
-    *darwin*) unset HOST_CFLAGS ;;
-esac
+HOST_CFLAGS+=" -fstack-reuse=none"
+if [ -z "${NO_HARDEN}" ]; then
+    HOST_CFLAGS+=" -fstack-protector-all -fcf-protection=full"
+    case "$HOST" in
+        *mingw*)  HOST_CFLAGS+=" -fno-ident" ;;
+        *darwin*)
+            case "$(uname -m)" in
+                arm64|aarch64) HOST_CFLAGS+=" -mbranch-protection=bti" ;;
+            esac
+            unset HOST_CFLAGS
+            ;;
+        *linux*)
+            HOST_CFLAGS+=" -fstack-clash-protection"
+            case "$HOST" in
+                aarch64-*) HOST_CFLAGS+=" -mbranch-protection=standard" ;;
+            esac
+            ;;
+    esac
+else
+    case "$HOST" in
+        *mingw*)  HOST_CFLAGS+=" -fno-ident" ;;
+        *darwin*) unset HOST_CFLAGS ;;
+    esac
+fi
 
 # CXXFLAGS
 HOST_CXXFLAGS="$HOST_CFLAGS"
@@ -230,6 +250,13 @@ case "$HOST" in
     *linux*)  HOST_LDFLAGS="-Wl,--as-needed -Wl,--dynamic-linker=$glibc_dynamic_linker -static-libstdc++ -Wl,-O2" ;;
     *mingw*)  HOST_LDFLAGS="-Wl,--no-insert-timestamp" ;;
 esac
+if [ -z "${NO_HARDEN}" ]; then
+    case "$HOST" in
+        *linux*)  HOST_LDFLAGS="${HOST_LDFLAGS} -Wl,-z,relro -Wl,-z,now -Wl,-z,separate-code" ;;
+        *mingw*)  HOST_LDFLAGS="${HOST_LDFLAGS} -Wl,--dynamicbase -Wl,--nxcompat -Wl,--high-entropy-va" ;;
+        *darwin*) HOST_LDFLAGS="${HOST_LDFLAGS} -Wl,-fixup_chains" ;;
+    esac
+fi
 
 mkdir -p "$DISTSRC"
 (
