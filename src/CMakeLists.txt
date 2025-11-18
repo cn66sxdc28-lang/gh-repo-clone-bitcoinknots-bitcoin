@@ -47,8 +47,20 @@ include(GetTargetInterface)
 get_target_interface(SECP256K1_APPEND_CFLAGS "" sanitize_interface COMPILE_OPTIONS)
 string(STRIP "${SECP256K1_APPEND_CFLAGS} ${APPEND_CPPFLAGS}" SECP256K1_APPEND_CFLAGS)
 string(STRIP "${SECP256K1_APPEND_CFLAGS} ${APPEND_CFLAGS}" SECP256K1_APPEND_CFLAGS)
+
+# Also pass -fstack-reuse=none and hardening flags from core_interface.
+get_target_interface(core_compile_options "" core_interface COMPILE_OPTIONS)
+if(core_compile_options)
+  string(STRIP "${SECP256K1_APPEND_CFLAGS} ${core_compile_options}" SECP256K1_APPEND_CFLAGS)
+endif()
+
 set(SECP256K1_APPEND_CFLAGS ${SECP256K1_APPEND_CFLAGS} CACHE STRING "" FORCE)
 get_target_interface(SECP256K1_APPEND_LDFLAGS "" sanitize_interface LINK_OPTIONS)
+get_target_interface(core_link_options "" core_interface LINK_OPTIONS)
+if(core_link_options)
+  string(STRIP "${SECP256K1_APPEND_LDFLAGS} ${core_link_options}" SECP256K1_APPEND_LDFLAGS)
+endif()
+
 string(STRIP "${SECP256K1_APPEND_LDFLAGS} ${APPEND_LDFLAGS}" SECP256K1_APPEND_LDFLAGS)
 set(SECP256K1_APPEND_LDFLAGS ${SECP256K1_APPEND_LDFLAGS} CACHE STRING "" FORCE)
 # We want to build libsecp256k1 with the most tested RelWithDebInfo configuration.
