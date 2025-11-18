@@ -41,3 +41,36 @@ endef
 
 $(foreach tool,CC CXX AR RANLIB STRIP NM OBJCOPY OBJDUMP DSYMUTIL,$(eval $(call add_host_tool_func,$(tool))))
 $(foreach flags,CFLAGS CXXFLAGS CPPFLAGS LDFLAGS, $(eval $(call add_host_flags_func,$(flags))))
+
+# GCC bug workaround (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=111843)
+ifneq (,$(findstring gcc,$(host_CC))$(findstring g++,$(host_CXX)))
+$(host_arch)_$(host_os)_CFLAGS += -fstack-reuse=none
+$(host_arch)_$(host_os)_CXXFLAGS += -fstack-reuse=none
+endif
+
+ifeq ($(NO_HARDEN),)
+$(host_arch)_$(host_os)_CFLAGS += -fstack-protector-all
+$(host_arch)_$(host_os)_CXXFLAGS += -fstack-protector-all
+ifneq (,$(findstring gcc,$(host_CC))$(findstring clang,$(host_CC)))
+$(host_arch)_$(host_os)_CFLAGS += -fcf-protection=full
+$(host_arch)_$(host_os)_CXXFLAGS += -fcf-protection=full
+endif
+ifneq ($(host_os),mingw32)
+$(host_arch)_$(host_os)_CFLAGS += -fstack-clash-protection
+$(host_arch)_$(host_os)_CXXFLAGS += -fstack-clash-protection
+endif
+ifeq ($(host_arch),aarch64)
+$(host_arch)_$(host_os)_CFLAGS += -mbranch-protection=standard
+$(host_arch)_$(host_os)_CXXFLAGS += -mbranch-protection=standard
+endif
+ifeq ($(host_arch),arm64)
+ifeq ($(host_os),darwin)
+$(host_arch)_$(host_os)_CFLAGS += -mbranch-protection=bti
+$(host_arch)_$(host_os)_CXXFLAGS += -mbranch-protection=bti
+else
+$(host_arch)_$(host_os)_CFLAGS += -mbranch-protection=standard
+$(host_arch)_$(host_os)_CXXFLAGS += -mbranch-protection=standard
+endif
+endif
+$(host_arch)_$(host_os)_LDFLAGS += -Wl,-z,relro -Wl,-z,now -Wl,-z,separate-code
+endif
